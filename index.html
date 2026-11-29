@@ -14,10 +14,11 @@
 <meta property="og:description" content="Official website of msf Kavanur Panchayath Committee, Kavanur, Malappuram, Kerala.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://msfkavanurofficial.netlify.app/">
-<meta property="og:site_name" content="msf Kavanur Panchayath Committee">
+<meta property="og:site_name" content="msf Kavanur">
 <meta property="og:image" content="https://msfkavanurofficial.netlify.app/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://msfkavanurofficial.netlify.app/">
+<link rel="preconnect" href="https://ekvrbnrhxtyuxkjefhqt.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
@@ -100,12 +101,17 @@ h1 span{display:block}
 .pin{font-family:Poppins,sans-serif;font-weight:400}
 .ct .sh{padding-bottom:0}
 .ct .btns{margin-top:0}
+.cp{background:#f1f3f8;color:#555;text-align:center;font-size:clamp(.72rem,1.6vw,.95rem);padding:.9rem 1rem}
+.cp span{font-family:Poppins,sans-serif;font-weight:400}
 @media(max-width:820px){.nav{animation:none}}
 @media(max-width:760px){.grid{width:90%;gap:.8rem}.card{width:calc(50% - .4rem)}.br{display:none}}
 @media(max-width:640px){.gal a{width:44vw}.adr{flex-direction:column;align-items:center;text-align:center}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"msf Kavanur Panchayath Committee","alternateName":["msf Kavanur","MSF Kavanur","msf Kavanoor","msf Kavannur","msf കാവനൂർ പഞ്ചായത്ത് കമ്മിറ്റി"],"url":"https://msfkavanurofficial.netlify.app/","logo":"https://msfkavanurofficial.netlify.app/icon-512.png","email":"msfkvrpccommittee@gmail.com","sameAs":["https://www.instagram.com/msf_kavanur_panchayath/"],"address":{"@type":"PostalAddress","streetAddress":"Muslim League Panchayath Office, Kavanur","addressLocality":"Kavanur","addressRegion":"Kerala","postalCode":"673639","addressCountry":"IN"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"msf Kavanur","alternateName":["msf Kavanur Panchayath Committee","MSF Kavanur"],"url":"https://msfkavanurofficial.netlify.app/"}
 </script>
 </head>
 <body>
@@ -119,12 +125,12 @@ h1 span{display:block}
   <img class="bg" src="hero.jpg" alt="" onerror="this.remove()">
   <h1><span class="l1">msf KAVANUR</span><span class="l2">PANCHAYATH COMMITTEE</span></h1>
   <div class="btns">
-    <a class="btn" href="https://www.instagram.com/msf_kavanur_panchayath/" target="_blank" rel="noopener"><svg class="i"><use href="#ig"/></svg>Instagram</a>
-    <a class="btn" href="mailto:msfkvrpccommittee@gmail.com"><svg class="i"><use href="#em"/></svg>Email</a>
+    <a class="btn ig-link" href="https://www.instagram.com/msf_kavanur_panchayath/" target="_blank" rel="noopener"><svg class="i"><use href="#ig"/></svg>Instagram</a>
+    <a class="btn em-link" href="mailto:msfkvrpccommittee@gmail.com"><svg class="i"><use href="#em"/></svg>Email</a>
   </div>
   <div class="stats">
-    <div class="stat"><b data-n="20">20</b><span>Units</span></div>
-    <div class="stat"><b data-n="3000" data-s="+">3000+</b><span>Members</span></div>
+    <div class="stat"><b id="n-units">0</b><span>Units</span></div>
+    <div class="stat"><b id="n-members">0</b><span>Members</span></div>
   </div>
 </header>
 
@@ -142,48 +148,88 @@ h1 span{display:block}
 
 <footer class="ct" id="contact">
   <div class="sh"><h2>Contact Us</h2><p>Get in touch with msf Kavanur Panchayath Committee</p><span class="ul"></span></div>
-  <div class="adr rv"><span>Address :</span><span>Muslim League Panchayath Office, Kavanur<br>Malappuram District, Kerala - <span class="pin">673639</span></span></div>
+  <div class="adr rv"><span>Address :</span><span id="adr">Muslim League Panchayath Office, Kavanur<br>Malappuram District, Kerala - <span class="pin">673639</span></span></div>
   <div class="btns rv" style="--d:.15s">
-    <a class="btn" href="https://www.instagram.com/msf_kavanur_panchayath/" target="_blank" rel="noopener"><svg class="i"><use href="#ig"/></svg>Instagram</a>
-    <a class="btn" href="mailto:msfkvrpccommittee@gmail.com"><svg class="i"><use href="#em"/></svg>Email</a>
+    <a class="btn ig-link" href="https://www.instagram.com/msf_kavanur_panchayath/" target="_blank" rel="noopener"><svg class="i"><use href="#ig"/></svg>Instagram</a>
+    <a class="btn em-link" href="mailto:msfkvrpccommittee@gmail.com"><svg class="i"><use href="#em"/></svg>Email</a>
   </div>
 </footer>
+<div class="cp">&copy; <span id="yr">2026</span> msf Kavanur Panchayath Committee. All Rights Reserved.</div>
 
 <div class="lbx" id="lbx"><img alt=""></div>
 
+<script src="supabase-config.js"></script>
 <script>
-/* Committee members: [name, role]. Photos: member-1.jpg ... member-13.jpg in this order */
-const M=[
-["Sahir Pulikkal","Secretary, msf Malappuram|District Committee"],
-["Riyas Kanniyan","President, msf Eranad|Constituency Committee"],
-["Danish Dasthayan","Vice President, msf Eranad|Constituency Committee"],
-["Favas K","President, msf Kavanur|Panchayath Committee"],
-["Ramees KP","General Secretary, msf Kavanur|Panchayath Committee"],
-["Amir Suhail","Treasurer, msf Kavanur|Panchayath Committee"],
-["Arsal TP","Vice President, msf Kavanur|Panchayath Committee"],
-["Thanseeh CK","Vice President, msf Kavanur|Panchayath Committee"],
-["Athif","Vice President, msf Kavanur|Panchayath Committee"],
-["Adv. Naveed TT","Vice President, msf Kavanur|Panchayath Committee"],
-["Midlaj NV","Secretary, msf Kavanur|Panchayath Committee"],
-["Favas","Secretary, msf Kavanur|Panchayath Committee"],
-["Anshid","Secretary, msf Kavanur|Panchayath Committee"]
-];
-const ROWS=[3,3,4,3]; /* cards per row on desktop */
-const GAL=8; /* gallery photos: gallery-1.jpg ... gallery-8.jpg */
+const SB=window.SB_CONFIG||{};
 const $=id=>document.getElementById(id);
-const card=(m,i,j)=>`<div class="card rv" style="--d:${j*.12}s"><div class="ph"><img src="member-${i+1}.jpg" alt="${m[0]}" loading="lazy" decoding="async" onerror="this.remove()"></div><div class="lb"><b>${m[0]}</b><small>${m[1].replace('|','<br>')}</small></div></div>`;
-let n0=0;
-$('grid').innerHTML=ROWS.map(c=>{const a=n0;n0+=c;return M.slice(a,n0).map((m,j)=>card(m,a+j,j)).join('')+'<i class="br"></i>'}).join('');
-const tile=(i,h)=>`<a href="gallery-${i}.jpg"${h?' aria-hidden="true" tabindex="-1"':''}><img src="gallery-${i}.jpg" alt="${h?'':'msf Kavanur Panchayath Committee photo '+i}" loading="lazy" decoding="async" onerror="this.remove()"></a>`;
-const row=(ids,c)=>{const n=2*Math.ceil(200/(ids.length*24.5));return `<div class="row ${c}" style="animation-duration:${Math.round(n/2*ids.length*24.5/4.5)}s">${Array.from({length:n},(_,k)=>ids.map(i=>tile(i,k)).join('')).join('')}</div>`};
-const A=Array.from({length:GAL},(_,i)=>i+1),H=Math.ceil(GAL/2);
-$('gal').innerHTML=row(A.slice(0,H),'l')+row(A.slice(H),'r');
-$('tr').innerHTML='<span>msf KAVANUR PANCHAYATH COMMITTEE</span><i></i>'.repeat(16);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Fallback content: shown only if the database cannot be reached (e.g. paused project) */
+const FB_M=[["Sahir Pulikkal","Secretary, msf Malappuram District Committee"],["Riyas Kanniyan","President, msf Eranad Constituency Committee"],["Danish Dasthayan","Vice President, msf Eranad Constituency Committee"],["Favas K","President, msf Kavanur Panchayath Committee"],["Ramees KP","General Secretary, msf Kavanur Panchayath Committee"],["Amir Suhail","Treasurer, msf Kavanur Panchayath Committee"],["Arsal TP","Vice President, msf Kavanur Panchayath Committee"],["Thanseeh CK","Vice President, msf Kavanur Panchayath Committee"],["Athif","Vice President, msf Kavanur Panchayath Committee"],["Adv. Naveed TT","Vice President, msf Kavanur Panchayath Committee"],["Midlaj NV","Secretary, msf Kavanur Panchayath Committee"],["Favas","Secretary, msf Kavanur Panchayath Committee"],["Anshid","Secretary, msf Kavanur Panchayath Committee"]];
+const FB={
+  members:FB_M.map((m,i)=>({name:m[0],role:m[1],photo_url:'member-'+(i+1)+'.jpg'})),
+  gallery:Array.from({length:8},(_,i)=>({photo_url:'gallery-'+(i+1)+'.jpg'})),
+  settings:{units:'20',members:'3000+',email:'msfkvrpccommittee@gmail.com',instagram:'https://www.instagram.com/msf_kavanur_panchayath/',address1:'Muslim League Panchayath Office, Kavanur',address2:'Malappuram District, Kerala - 673639',rows:'3,3,4,3'}
+};
+async function sb(path){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+  try{const r=await fetch(SB.url+'/rest/v1/'+path,{headers:{apikey:SB.key},signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+/* two-line designation: "Vice President, msf Kavanur" / "Panchayath Committee" */
+function roleLines(r){
+  r=String(r||'').trim();
+  if(r.includes('|'))return r.split('|').map(s=>s.trim());
+  const m=r.match(/^(.*?)\s+(\S+\s+Committee)$/i);
+  if(m)return [m[1],m[2]];
+  if(r.length>28){const mid=r.length/2;let b=-1;for(let i=0;i<r.length;i++)if(r[i]===' '&&(b<0||Math.abs(i-mid)<Math.abs(b-mid)))b=i;if(b>0)return [r.slice(0,b),r.slice(b+1)]}
+  return [r];
+}
+const card=(m,j)=>`<div class="card rv" style="--d:${j*.12}s"><div class="ph">${m.photo_url?`<img src="${esc(m.photo_url)}" alt="${esc(m.name)}" loading="lazy" decoding="async" onerror="this.remove()">`:''}</div><div class="lb"><b>${esc(m.name)}</b><small>${roleLines(m.role).map(x=>esc(x)).join('<br>')}</small></div></div>`;
+function renderMembers(list,rowsStr){
+  const p=String(rowsStr||'').split(/[^0-9]+/).map(Number).filter(n=>n>0),R=p.length?p:[3,3,4,3];
+  let h='',i=0,k=0;
+  while(i<list.length){const c=R[Math.min(k++,R.length-1)];h+=list.slice(i,i+c).map((m,j)=>card(m,j)).join('')+'<i class="br"></i>';i+=c}
+  $('grid').innerHTML=h;
+}
+const tile=(u,h)=>`<a href="${esc(u)}"${h?' aria-hidden="true" tabindex="-1"':''}><img src="${esc(u)}" alt="${h?'':'msf Kavanur Panchayath Committee photo'}" loading="lazy" decoding="async" onerror="this.remove()"></a>`;
+const row=(urls,c)=>{const n=2*Math.ceil(200/(urls.length*24.5));return `<div class="row ${c}" style="animation-duration:${Math.round(n/2*urls.length*24.5/4.5)}s">${Array.from({length:n},(_,k)=>urls.map(u=>tile(u,k)).join('')).join('')}</div>`};
+function renderGallery(list){
+  const U=list.map(g=>g.photo_url).filter(Boolean),H=Math.ceil(U.length/2);
+  $('gal').innerHTML=[U.slice(0,H),U.slice(H)].filter(a=>a.length).map((a,i)=>row(a,i?'r':'l')).join('');
+}
+function count(b,val){
+  val=String(val==null?'':val).trim();
+  const m=/^(\d[\d,]*)(\D*)$/.exec(val);
+  if(!m){b.textContent=val;return}
+  const n=+m[1].replace(/,/g,''),s=m[2];let t0;b.textContent='0'+s;
+  const f=t=>{t0=t0||t;const p=Math.min((t-t0)/1600,1);b.textContent=Math.round(n*(1-Math.pow(1-p,3)))+s;if(p<1)requestAnimationFrame(f)};
+  setTimeout(()=>requestAnimationFrame(f),150);
+}
+function applySettings(s){
+  const ig=/^https?:\/\//i.test(s.instagram||'')?s.instagram:'';
+  if(ig)document.querySelectorAll('.ig-link').forEach(a=>a.href=ig);
+  const em=String(s.email||'').trim();
+  if(/^[^\s@?&]+@[^\s@?&]+$/.test(em))document.querySelectorAll('.em-link').forEach(a=>a.href='mailto:'+em);
+  if(s.address1||s.address2)$('adr').innerHTML=esc(s.address1)+'<br>'+esc(s.address2).replace(/\b(\d{6})\b/,'<span class="pin">$1</span>');
+  count($('n-units'),s.units);count($('n-members'),s.members);
+}
 /* reveal on scroll */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
-document.querySelectorAll('.rv,.ul').forEach(el=>io.observe(el));
-/* count-up numbers in hero */
-document.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n,s=b.dataset.s||'';let t0;b.textContent='0'+s;const f=t=>{t0=t0||t;const p=Math.min((t-t0)/1600,1);b.textContent=Math.round(n*(1-Math.pow(1-p,3)))+s;if(p<1)requestAnimationFrame(f)};setTimeout(()=>requestAnimationFrame(f),300)});
+const watch=()=>document.querySelectorAll('.rv:not(.in),.ul:not(.in)').forEach(el=>io.observe(el));
+watch();
+async function init(){
+  let M=FB.members,G=FB.gallery,S=FB.settings;
+  if(SB.url&&SB.key&&!/PASTE/i.test(SB.key)){
+    const r=await Promise.allSettled([sb('members?select=name,role,photo_url&order=sort_order.asc,id.asc'),sb('gallery?select=photo_url&order=sort_order.asc,id.asc'),sb('site_settings?select=key,value')]);
+    if(r[0].status==='fulfilled')M=r[0].value;
+    if(r[1].status==='fulfilled')G=r[1].value;
+    if(r[2].status==='fulfilled'){S={...FB.settings};r[2].value.forEach(x=>S[x.key]=x.value)}
+  }
+  renderMembers(M,S.rows);renderGallery(G);applySettings(S);watch();
+}
+$('tr').innerHTML='<span>msf KAVANUR PANCHAYATH COMMITTEE</span><i></i>'.repeat(16);
+$('yr').textContent=new Date().getFullYear();
+init();
 /* gallery lightbox */
 const L=$('lbx'),LI=L.firstElementChild;
 $('gal').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const im=a.querySelector('img');if(!im)return;LI.src=im.src;L.classList.add('show')});

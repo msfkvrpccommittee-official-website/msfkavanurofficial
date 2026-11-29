@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>msf Kavanur – Admin</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f6f4;color:#222}
+button,input,.btn2{font:inherit}
+button,.btn2{border:0;border-radius:8px;padding:.5rem .9rem;background:#26cb61;color:#fff;font-weight:600;cursor:pointer;display:inline-block}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+button.danger{background:#d64545}
+.btn2{background:#3a7bd5}
+input{width:100%;padding:.55rem .7rem;border:1px solid #c9d2cc;border-radius:8px;background:#fff}
+label{display:block;font-weight:600;margin:.8rem 0 .25rem}
+.box{max-width:380px;margin:12vh auto 0;background:#fff;padding:1.6rem;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.box h1{font-size:1.3rem;margin-bottom:.4rem;color:#1a9a47}
+.box button{width:100%;margin-top:1.1rem}
+header{background:#1a9a47;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.7rem 1rem;position:sticky;top:0;z-index:5}
+header nav{display:flex;gap:.4rem;flex:1}
+header nav button{background:rgba(255,255,255,.15)}
+header nav button.on{background:#fff;color:#1a9a47}
+main{max-width:860px;margin:0 auto;padding:1rem}
+.msg{min-height:1.4rem;margin:.4rem 0;color:#1a7a3a;font-weight:600}
+.msg.bad{color:#c0392b}
+.hint{color:#556;font-size:.92rem;margin:.2rem 0 .8rem}
+.item{display:flex;gap:.8rem;background:#fff;border-radius:12px;padding:.7rem;margin-bottom:.7rem;box-shadow:0 1px 6px rgba(0,0,0,.06);align-items:flex-start}
+.item .th{width:96px;aspect-ratio:439/382;object-fit:cover;border-radius:8px;background:#f7ffbd;flex:none}
+.item .f{flex:1;min-width:0;display:grid;gap:.4rem}
+.row{display:flex;flex-wrap:wrap;gap:.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin:.8rem 0}
+.gi{background:#fff;border-radius:10px;padding:.4rem;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.gi img{width:100%;aspect-ratio:227/165;object-fit:cover;border-radius:7px;background:#e6e6e6;display:block}
+.gi .row{margin-top:.4rem}
+.gi button{padding:.3rem .6rem}
+#addm,#savesettings{margin-top:.4rem}
+@media(max-width:520px){.item{flex-direction:column}.item .th{width:140px}}
+</style>
+</head>
+<body>
+
+<div id="login" class="box">
+  <h1>msf Kavanur – Admin</h1>
+  <p class="hint">Sign in to edit the website.</p>
+  <label for="em">Email</label>
+  <input id="em" type="email" autocomplete="username">
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password">
+  <button id="go">Sign in</button>
+  <p id="lmsg" class="msg"></p>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <b>msf Kavanur – Admin</b>
+    <nav>
+      <button data-t="members" class="on">Members</button>
+      <button data-t="gallery">Gallery</button>
+      <button data-t="settings">Settings</button>
+    </nav>
+    <button id="out" class="ghost">Sign out</button>
+  </header>
+  <main>
+    <p id="msg" class="msg"></p>
+    <section id="t-members"></section>
+    <section id="t-gallery" hidden></section>
+    <section id="t-settings" hidden></section>
+  </main>
+</div>
+
+<script src="supabase-config.js"></script>
+<script>
+const C=window.SB_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null;
+try{S=JSON.parse(sessionStorage.getItem('msf_s'))}catch(e){}
+const say=(t,bad)=>{const m=$('msg');m.textContent=t||'';m.className='msg'+(bad?' bad':'')};
+
+/* ---------- sign in (plain Supabase Auth REST calls) ---------- */
+async function auth(body,grant){
+  const r=await fetch(C.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||'Sign in failed');
+  S={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000};
+  try{sessionStorage.setItem('msf_s',JSON.stringify(S))}catch(e){}
+}
+async function token(){
+  if(!S)throw new Error('Please sign in again');
+  if(Date.now()>S.exp)await auth({refresh_token:S.refresh},'refresh_token');
+  return S.access;
+}
+async function api(path,o={}){
+  const t=await token();
+  const {json,headers,...rest}=o;
+  const h={apikey:C.key,Authorization:'Bearer '+t,...(json!==undefined?{'Content-Type':'application/json'}:{}),...(headers||{})};
+  const r=await fetch(C.url+path,{...rest,headers:h,body:json!==undefined?JSON.stringify(json):rest.body});
+  if(!r.ok){const m=await r.text();throw new Error(m.slice(0,240)||('Error '+r.status))}
+  return (r.headers.get('content-type')||'').includes('json')?r.json():null;
+}
+
+/* ---------- photos: resize in the browser, upload to Supabase Storage ---------- */
+function loadImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>no(new Error('Could not read '+file.name));i.src=u})}
+async function toJpeg(file,o){
+  const im=await loadImg(file),c=document.createElement('canvas'),x=c.getContext('2d');
+  if(o.w){                       /* member card photo: crop to the card shape, keep the head (crop biased to the top) */
+    const ar=o.w/o.h;let sw=im.width,sh=im.height;
+    if(sw/sh>ar)sw=sh*ar;else sh=sw/ar;
+    c.width=o.w;c.height=o.h;x.fillStyle='#f7ffbd';x.fillRect(0,0,o.w,o.h);
+    x.drawImage(im,(im.width-sw)/2,(im.height-sh)*.15,sw,sh,0,0,o.w,o.h);
+  }else{                         /* gallery photo: just make it smaller */
+    const k=Math.min(1,o.maxW/im.width);c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  }
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',o.q));
+}
+async function upload(blob,prefix){
+  const name=prefix+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
+  await api('/storage/v1/object/photos/'+name,{method:'POST',body:blob,headers:{'Content-Type':'image/jpeg','x-upsert':'false'}});
+  return C.url+'/storage/v1/object/public/photos/'+name;
+}
+async function dropFile(url){            /* remove the file from storage if it lives there */
+  const k='/object/public/photos/';const i=String(url).indexOf(k);
+  if(i<0)return;
+  try{await api('/storage/v1/object/photos/'+url.slice(i+k.length),{method:'DELETE'})}catch(e){}
+}
+
+/* ---------- Members ---------- */
+let MEM=[];
+async function loadMembers(){MEM=await api('/rest/v1/members?select=*&order=sort_order.asc,id.asc');drawMembers()}
+function drawMembers(){
+  $('t-members').innerHTML=
+   '<p class="hint">Edit a name or designation, then press <b>Save</b>. Use ↑ ↓ to change the order. Photos: pick any photo – it is cropped to the card shape automatically (for the best result use a portrait with the head near the top).</p>'+
+   MEM.map((m,i)=>'<div class="item" data-id="'+m.id+'"><img class="th" src="'+esc(m.photo_url)+'" alt="">'+
+     '<div class="f"><input class="nm" value="'+esc(m.name)+'" placeholder="Name">'+
+     '<input class="rl" value="'+esc(m.role)+'" placeholder="Designation, e.g. President, msf Kavanur Panchayath Committee">'+
+     '<div class="row"><label class="btn2" style="margin:0">Change photo<input class="ph" type="file" accept="image/*" hidden></label>'+
+     '<button data-a="save">Save</button><button data-a="up"'+(i?'':' disabled')+'>↑</button><button data-a="down"'+(i<MEM.length-1?'':' disabled')+'>↓</button>'+
+     '<button data-a="del" class="danger">Delete</button></div></div></div>').join('')+
+   '<button id="addm">+ Add member</button>';
+}
+async function renumber(list,table){
+  for(let i=0;i<list.length;i++){
+    if(list[i].sort_order!==i+1){await api('/rest/v1/'+table+'?id=eq.'+list[i].id,{method:'PATCH',json:{sort_order:i+1}});list[i].sort_order=i+1}
+  }
+}
+$('t-members').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='addm'){
+    try{say('Adding…');const mx=MEM.reduce((a,m)=>Math.max(a,m.sort_order),0);
+      await api('/rest/v1/members',{method:'POST',json:{name:'New member',role:'',photo_url:'',sort_order:mx+1}});
+      await loadMembers();say('New member added at the end. Edit the name, designation and photo, then Save.')}catch(x){say(x.message,true)}
+    return;
+  }
+  const it=b.closest('.item');if(!it)return;
+  const i=MEM.findIndex(m=>String(m.id)===it.dataset.id),m=MEM[i];
+  try{
+    if(b.dataset.a==='save'){
+      say('Saving…');
+      await api('/rest/v1/members?id=eq.'+m.id,{method:'PATCH',json:{name:it.querySelector('.nm').value.trim(),role:it.querySelector('.rl').value.trim()}});
+      await loadMembers();say('Saved ✔');
+    }else if(b.dataset.a==='up'||b.dataset.a==='down'){
+      const j=b.dataset.a==='up'?i-1:i+1;if(j<0||j>=MEM.length)return;
+      say('Moving…');[MEM[i],MEM[j]]=[MEM[j],MEM[i]];await renumber(MEM,'members');await loadMembers();say('Order saved ✔');
+    }else if(b.dataset.a==='del'){
+      if(!confirm('Delete '+m.name+'? This cannot be undone.'))return;
+      say('Deleting…');await api('/rest/v1/members?id=eq.'+m.id,{method:'DELETE'});await dropFile(m.photo_url);
+      await loadMembers();say('Deleted ✔');
+    }
+  }catch(x){say(x.message,true)}
+});
+$('t-members').addEventListener('change',async e=>{
+  const f=e.target;if(!f.classList.contains('ph')||!f.files[0])return;
+  const it=f.closest('.item'),m=MEM.find(x=>String(x.id)===it.dataset.id);
+  try{
+    say('Uploading photo…');
+    const url=await upload(await toJpeg(f.files[0],{w:640,h:557,q:.85}),'member');
+    await api('/rest/v1/members?id=eq.'+m.id,{method:'PATCH',json:{photo_url:url}});
+    await dropFile(m.photo_url);
+    await loadMembers();say('Photo updated ✔');
+  }catch(x){say(x.message,true)}
+});
+
+/* ---------- Gallery ---------- */
+let GAL=[];
+async function loadGallery(){GAL=await api('/rest/v1/gallery?select=*&order=sort_order.asc,id.asc');drawGallery()}
+function drawGallery(){
+  $('t-gallery').innerHTML=
+   '<p class="hint">The gallery shows these photos in two rows moving in opposite directions: the first half in the top row, the rest in the bottom row. Add as many photos as you like.</p>'+
+   '<label class="btn2" style="margin:0">+ Add photos<input id="gfiles" type="file" accept="image/*" multiple hidden></label>'+
+   '<div class="grid">'+GAL.map((g,i)=>'<div class="gi" data-id="'+g.id+'"><img src="'+esc(g.photo_url)+'" alt="">'+
+     '<div class="row"><button data-a="up"'+(i?'':' disabled')+'>↑</button><button data-a="down"'+(i<GAL.length-1?'':' disabled')+'>↓</button><button data-a="del" class="danger">Delete</button></div></div>').join('')+'</div>';
+}
+$('t-gallery').addEventListener('change',async e=>{
+  if(e.target.id!=='gfiles')return;
+  const files=[...e.target.files];if(!files.length)return;
+  try{
+    let mx=GAL.reduce((a,g)=>Math.max(a,g.sort_order),0);
+    for(let k=0;k<files.length;k++){
+      say('Uploading photo '+(k+1)+' of '+files.length+'…');
+      const url=await upload(await toJpeg(files[k],{maxW:1400,q:.82}),'gallery');
+      await api('/rest/v1/gallery',{method:'POST',json:{photo_url:url,sort_order:++mx}});
+    }
+    await loadGallery();say(files.length+' photo(s) added ✔');
+  }catch(x){say(x.message,true);loadGallery()}
+});
+$('t-gallery').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const it=b.closest('.gi');if(!it)return;
+  const i=GAL.findIndex(g=>String(g.id)===it.dataset.id),g=GAL[i];
+  try{
+    if(b.dataset.a==='del'){
+      if(!confirm('Delete this photo? This cannot be undone.'))return;
+      say('Deleting…');await api('/rest/v1/gallery?id=eq.'+g.id,{method:'DELETE'});await dropFile(g.photo_url);await loadGallery();say('Deleted ✔');
+    }else{
+      const j=b.dataset.a==='up'?i-1:i+1;if(j<0||j>=GAL.length)return;
+      say('Moving…');[GAL[i],GAL[j]]=[GAL[j],GAL[i]];await renumber(GAL,'gallery');await loadGallery();say('Order saved ✔');
+    }
+  }catch(x){say(x.message,true)}
+});
+
+/* ---------- Settings ---------- */
+const FIELDS=[
+  ['units','Units (number)','20'],
+  ['members','Members (number, e.g. 3000+)','3000+'],
+  ['email','Contact email',''],
+  ['instagram','Instagram link',''],
+  ['address1','Address – line 1',''],
+  ['address2','Address – line 2 (with pincode)',''],
+  ['rows','Committee cards per row (e.g. 3,3,4,3)','3,3,4,3']
+];
+async function loadSettings(){
+  const rows=await api('/rest/v1/site_settings?select=key,value'),v={};rows.forEach(r=>v[r.key]=r.value);
+  $('t-settings').innerHTML='<p class="hint">These appear on the home page and the contact section.</p>'+
+    FIELDS.map(f=>'<label for="s-'+f[0]+'">'+f[1]+'</label><input id="s-'+f[0]+'" value="'+esc(v[f[0]]!=null?v[f[0]]:f[2])+'">').join('')+
+    '<button id="savesettings">Save settings</button>';
+}
+$('t-settings').addEventListener('click',async e=>{
+  if(e.target.id!=='savesettings')return;
+  try{say('Saving…');
+    await api('/rest/v1/site_settings',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},json:FIELDS.map(f=>({key:f[0],value:$('s-'+f[0]).value.trim()}))});
+    say('Saved ✔');
+  }catch(x){say(x.message,true)}
+});
+
+/* ---------- tabs, sign in / out ---------- */
+const LOAD={members:loadMembers,gallery:loadGallery,settings:loadSettings};
+async function show(t){
+  document.querySelectorAll('header nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['members','gallery','settings'].forEach(k=>$('t-'+k).hidden=k!==t);
+  say('Loading…');
+  try{await LOAD[t]();say('')}catch(x){say(x.message,true)}
+}
+document.querySelector('header nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+function enter(){$('login').hidden=true;$('app').hidden=false;show('members')}
+$('go').onclick=async()=>{
+  $('lmsg').textContent='';
+  try{
+    if(!C.url||!C.key||/PASTE/i.test(C.key))throw new Error('supabase-config.js is not set up yet.');
+    await auth({email:$('em').value.trim(),password:$('pw').value},'password');enter();
+  }catch(x){$('lmsg').textContent=x.message;$('lmsg').className='msg bad'}
+};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('out').onclick=()=>{S=null;try{sessionStorage.removeItem('msf_s')}catch(e){}location.reload()};
+if(S&&C.url&&C.key)token().then(enter).catch(()=>{S=null});
+</script>
+</body>
+</html>
