@@ -122,7 +122,7 @@ h1 span{display:block}
 </nav>
 
 <header class="hero" id="home">
-  <img class="bg" src="hero.jpg" alt="" onerror="this.remove()">
+  <img class="bg" src="hero.webp" alt="" onerror="this.remove()">
   <h1><span class="l1">msf KAVANUR</span><span class="l2">PANCHAYATH COMMITTEE</span></h1>
   <div class="btns">
     <a class="btn ig-link" href="https://www.instagram.com/msf_kavanur_panchayath/" target="_blank" rel="noopener"><svg class="i"><use href="#ig"/></svg>Instagram</a>
@@ -166,8 +166,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 /* Fallback content: shown only if the database cannot be reached (e.g. paused project) */
 const FB_M=[["Sahir Pulikkal","Secretary, msf Malappuram District Committee"],["Riyas Kanniyan","President, msf Eranad Constituency Committee"],["Danish Dasthayan","Vice President, msf Eranad Constituency Committee"],["Favas K","President, msf Kavanur Panchayath Committee"],["Ramees KP","General Secretary, msf Kavanur Panchayath Committee"],["Amir Suhail","Treasurer, msf Kavanur Panchayath Committee"],["Arsal TP","Vice President, msf Kavanur Panchayath Committee"],["Thanseeh CK","Vice President, msf Kavanur Panchayath Committee"],["Athif","Vice President, msf Kavanur Panchayath Committee"],["Adv. Naveed TT","Vice President, msf Kavanur Panchayath Committee"],["Midlaj NV","Secretary, msf Kavanur Panchayath Committee"],["Favas","Secretary, msf Kavanur Panchayath Committee"],["Anshid","Secretary, msf Kavanur Panchayath Committee"]];
 const FB={
-  members:FB_M.map((m,i)=>({name:m[0],role:m[1],photo_url:'member-'+(i+1)+'.jpg'})),
-  gallery:Array.from({length:8},(_,i)=>({photo_url:'gallery-'+(i+1)+'.jpg'})),
+  members:FB_M.map((m,i)=>({name:m[0],role:m[1],photo_url:'member-'+(i+1)+'.webp'})),
+  gallery:Array.from({length:8},(_,i)=>({photo_url:'gallery-'+(i+1)+'.webp'})),
   settings:{units:'20',members:'3000+',email:'msfkvrpccommittee@gmail.com',instagram:'https://www.instagram.com/msf_kavanur_panchayath/',address1:'Muslim League Panchayath Office, Kavanur',address2:'Malappuram District, Kerala - 673639',rows:'3,3,4,3'}
 };
 async function sb(path){
