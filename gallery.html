@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery – msf Kavanur</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.4 Poppins,sans-serif;background:#fff;color:#333}
+header{position:sticky;top:0;background:#26cb61;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:1rem clamp(1rem,4vw,3rem)}
+h1{font-size:1.4rem}
+header a{color:#fff;font-weight:600}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%/2 - 8px,260px),1fr));gap:8px;padding:8px}
+main button{border:0;padding:0;aspect-ratio:227/165;border-radius:12px;overflow:hidden;background:#e6e6e6;cursor:zoom-in}
+img{width:100%;height:100%;object-fit:cover;display:block}
+dialog{border:0;padding:0;background:none;max-width:94vw;max-height:92vh;margin:auto;cursor:zoom-out}
+dialog img{width:auto;height:auto;max-width:94vw;max-height:92vh}
+dialog::backdrop{background:#000d}
+</style>
+</head>
+<body>
+<header><h1>Gallery</h1><a href="index.html">Back to home</a></header>
+<main id="g"></main>
+<dialog id="d"><img id="big" alt="Photo"></dialog>
+<script src="supabase-config.js"></script>
+<script>
+const g=document.getElementById('g'),d=document.getElementById('d'),big=document.getElementById('big');
+function draw(list){
+  g.innerHTML='';
+  list.forEach(p=>{
+    const b=document.createElement('button'),i=new Image();
+    i.loading='lazy';i.alt='msf Kavanur photo';i.src=p.photo_url;b.appendChild(i);
+    b.onclick=()=>{big.src=i.src;d.showModal()};
+    g.appendChild(b);
+  });
+}
+d.onclick=()=>d.close();
+(async()=>{
+  try{
+    const C=window.SB_CONFIG;
+    const r=await fetch(C.url+'/rest/v1/gallery?select=photo_url&order=sort_order.asc,id.asc',{headers:{apikey:C.key},cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    draw(await r.json());
+  }catch(e){
+    draw(Array.from({length:8},(_,k)=>({photo_url:'gallery-'+(k+1)+'.webp'})));
+  }
+})();
+</script>
+</body>
+</html>
